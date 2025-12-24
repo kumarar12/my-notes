@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickNote & File Saver</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; }
+        body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; display: grid; gap: 20px; }
+        
+        /* Layout Sections */
+        .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 10px; box-sizing: border-box; resize: vertical; }
+        
+        /* Buttons & Inputs */
+        .controls { display: flex; gap: 10px; margin-top: 10px; }
+        button { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+        .file-list { margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 My Personal Workspace</h2>
+
+    <div class="card">
+        <h3>Quick Note</h3>
+        <textarea id="noteInput" placeholder="Start typing your thoughts..."></textarea>
+        <div class="controls">
+            <button onclick="saveNote()">Save Note Locally</button>
+            <button onclick="clearNote()" style="background: #ef4444;">Clear</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Upload & Export</h3>
+        <input type="file" id="filePicker">
+        <div class="controls">
+            <button onclick="exportNote()">Download Note as .txt</button>
+        </div>
+        <div id="status" style="margin-top:10px; font-size: 0.9rem; color: #666;"></div>
+    </div>
+</div>
+
+<script>
+    const noteArea = document.getElementById('noteInput');
+
+    // Load saved note on startup
+    window.onload = () => {
+        const savedNote = localStorage.getItem('userNote');
+        if (savedNote) noteArea.value = savedNote;
+    };
+
+    // Save note to Browser Storage
+    function saveNote() {
+        localStorage.setItem('userNote', noteArea.value);
+        alert('Note saved to browser memory!');
+    }
+
+    function clearNote() {
+        if(confirm("Clear everything?")) {
+            noteArea.value = '';
+            localStorage.removeItem('userNote');
+        }
+    }
+
+    // Export note as a downloadable file
+    function exportNote() {
+        const text = noteArea.value;
+        const blob = new Blob([text], { type: 'text/plain' });
+        const anchor = document.createElement('a');
+        anchor.download = "my-note.txt";
+        anchor.href = window.URL.createObjectURL(blob);
+        anchor.click();
+        window.URL.revokeObjectURL(anchor.href);
+    }
+</script>
+
+</body>
+</html>
